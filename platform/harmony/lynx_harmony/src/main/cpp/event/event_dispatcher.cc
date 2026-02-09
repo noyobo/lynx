@@ -253,10 +253,10 @@ void EventDispatcher::InitTouchEnv(const ArkUI_UIInputEvent* event) {
     LOGI("EventDispatcher InitTouchEnv hit target: "
          << best_hittest_target->Sign())
     if (OH_ArkUI_PointerEvent_GetPointerId(event, i) == 0 ||
-        OH_ArkUI_UIInputEvent_GetSourceType(event) ==
-            UI_INPUT_EVENT_SOURCE_TYPE_MOUSE ||
-        OH_ArkUI_UIInputEvent_GetSourceType(event) ==
-            UI_INPUT_EVENT_SOURCE_TYPE_UNKNOWN) {
+        OH_ArkUI_UIInputEvent_GetToolType(event) ==
+            UI_INPUT_EVENT_TOOL_TYPE_MOUSE ||
+        OH_ArkUI_UIInputEvent_GetToolType(event) ==
+            UI_INPUT_EVENT_TOOL_TYPE_PEN) {
       first_finger_down_point_[0] = 0;
       first_finger_down_point_[1] = 0;
       first_active_target_ = best_hittest_target->WeakTarget();
