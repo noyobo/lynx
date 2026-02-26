@@ -4,7 +4,11 @@
 #ifndef EXPLORER_WINDOWS_LYNX_EXPLORER_RUNTIME_EXAMPLE_LYNX_RUNTIME_LIFECYCLE_OBSERVER_H_
 #define EXPLORER_WINDOWS_LYNX_EXPLORER_RUNTIME_EXAMPLE_LYNX_RUNTIME_LIFECYCLE_OBSERVER_H_
 
-#include "lynx_runtime_lifecycle_observer.h"
+#include "lynx/platform/embedder/public/lynx_runtime_lifecycle_observer.h"
+
+#ifdef USE_WEAK_SUFFIX_NAPI
+#include "third_party/weak-node-api/vendor/headers/weak_napi_defines.h"
+#endif
 
 namespace lynx {
 namespace example {
@@ -16,5 +20,8 @@ class ExampleLynxRuntimeLifecycleObserver
 };
 }  // namespace example
 }  // namespace lynx
+#ifdef USE_WEAK_SUFFIX_NAPI
+#include "third_party/weak-node-api/vendor/headers/weak_napi_undefs.h"
+#endif
 
 #endif  // EXPLORER_WINDOWS_LYNX_EXPLORER_RUNTIME_EXAMPLE_LYNX_RUNTIME_LIFECYCLE_OBSERVER_H_

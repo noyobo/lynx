@@ -69,7 +69,15 @@ lynx_core_source_set("embedder") {
     "./resource:resource",
   ]
   if (enable_napi_binding) {
-    deps += [ "./module:module" ]
+    public_deps = [
+      "../../third_party/napi:weak_node_api_host",
+      "./module:module",
+    ]
+    defines = [
+      "NAPI_CPP_CUSTOM_NAMESPACE=weak_node_api",
+      "NAPI_DISABLE_CPP_EXCEPTIONS",
+      "NAPI_DISABLE_CPP_RTTI",
+    ]
   }
   if (is_headless) {
     deps += [ "./windowless:windowless" ]
