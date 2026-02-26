@@ -9,7 +9,10 @@
 #include <string>
 
 #include "devtool/fundamentals/js_inspect/inspector_client_ng.h"
+#include "devtool/js_inspect/inspector_primjs_interrupt_helper.h"
 #include "devtool/js_inspect/lepus/lepus_internal/lepus_inspector_ng.h"
+
+struct LEPUSRuntime;
 
 namespace lynx {
 namespace devtool {
@@ -56,10 +59,14 @@ class LepusInspectorClientImpl : public lepus_inspector::LepusInspectorClientNG,
   void ConnectSession();
   void DisconnectSession();
   void DestroyInspector();
+  void RequestInterrupt(base::closure closure) override;
 
  private:
   std::shared_ptr<LepusChannelImplNG> channel_;
   std::unique_ptr<lepus_inspector::LepusInspectorNG> inspector_;
+
+  LEPUSRuntime* runtime_{nullptr};
+  std::unique_ptr<InspectorPrimjsInterruptHelper> interrupt_;
 };
 
 }  // namespace devtool

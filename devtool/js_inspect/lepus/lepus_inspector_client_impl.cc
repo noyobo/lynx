@@ -4,6 +4,9 @@
 
 #include "devtool/js_inspect/lepus/lepus_inspector_client_impl.h"
 
+#include <utility>
+
+#include "core/runtime/lepusng/quick_context.h"
 #include "devtool/fundamentals/js_inspect/inspector_client_delegate.h"
 #include "devtool/js_inspect/inspector_const.h"
 
@@ -82,6 +85,18 @@ void LepusInspectorClientImpl::DispatchMessage(const std::string &message,
 
 void LepusInspectorClientImpl::InitInspector(lepus::Context *context,
                                              const std::string &name) {
+  runtime_ = nullptr;
+  interrupt_.reset();
+
+  if (context != nullptr && context->IsLepusNGContext()) {
+    auto *qctx = static_cast<lepus::QuickContext *>(context);
+    if (qctx->context() != nullptr) {
+      runtime_ = LEPUS_GetRuntime(qctx->context());
+    }
+  }
+  if (runtime_ != nullptr) {
+    interrupt_ = std::make_unique<InspectorPrimjsInterruptHelper>(runtime_);
+  }
   inspector_ = lepus_inspector::LepusInspectorNG::Create(context, this, name);
 }
 
@@ -100,7 +115,20 @@ void LepusInspectorClientImpl::ConnectSession() {
 
 void LepusInspectorClientImpl::DisconnectSession() { channel_.reset(); }
 
-void LepusInspectorClientImpl::DestroyInspector() { inspector_.reset(); }
+void LepusInspectorClientImpl::DestroyInspector() {
+  interrupt_.reset();
+  runtime_ = nullptr;
+  inspector_.reset();
+}
+
+void LepusInspectorClientImpl::RequestInterrupt(base::closure closure) {
+  if (runtime_ == nullptr) {
+    return;
+  }
+  if (interrupt_) {
+    interrupt_->Request(std::move(closure));
+  }
+}
 // LepusInspectorClientImpl ends.
 
 }  // namespace devtool

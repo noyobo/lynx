@@ -94,6 +94,7 @@ JSDebug_deps = rebase_path(
         [
           "../devtool/fundamentals/js_inspect:js_inspect_interface",
           "../devtool/js_inspect:inspector_const",
+          "../devtool/js_inspect:inspector_primjs_interrupt_helper",
           "../devtool/js_inspect/lepus:lepus_debug",
           "../devtool/js_inspect/quickjs:quickjs_debug",
           "../devtool/lynx_devtool/js_debug:devtool_common_js_debug",

@@ -25,6 +25,7 @@ source_set("quickjs_debug") {
   sources = quickjs_debug_source
   deps = [
     "../:inspector_const",
+    "../:inspector_primjs_interrupt_helper",
     "../../../base/src:base_log_headers",
     "../../fundamentals/js_inspect:js_inspect_interface",
   ]

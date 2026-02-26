@@ -57,6 +57,8 @@ class InspectorClientDelegate : public InspectorClientV8Delegate,
   virtual void RunMessageLoopOnPause(const std::string& group_id) = 0;
   virtual void QuitMessageLoopOnPause() = 0;
 
+  std::weak_ptr<InspectorClientNG> GetClient() { return client_wp_; }
+
  protected:
   std::weak_ptr<InspectorClientNG> client_wp_;
 };

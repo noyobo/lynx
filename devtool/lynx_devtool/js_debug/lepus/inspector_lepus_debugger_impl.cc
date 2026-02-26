@@ -128,7 +128,22 @@ void InspectorLepusDebuggerImpl::RunOnTargetThread(base::closure &&closure,
                                                    bool run_now) {
   auto sp = devtool_mediator_wp_.lock();
   CHECK_NULL_AND_LOG_RETURN(sp, "lepus debug: devtool_mediator_ is null");
-  sp->RunOnTASMThread(std::move(closure), run_now);
+
+  EnqueuePendingTask(std::move(closure));
+  auto make_drain = [this]() -> base::closure {
+    return MakeDrainPendingTasksClosure();
+  };
+  sp->RunOnTASMThread(make_drain(), run_now);
+
+  // already lock by caller, here shouldn't call lock twice.
+  for (const auto &it : delegates_) {
+    if (it.second) {
+      auto client = it.second->GetClient().lock();
+      if (client) {
+        client->RequestInterrupt(make_drain());
+      }
+    }
+  }
 }
 
 void InspectorLepusDebuggerImpl::UpdateTarget() {

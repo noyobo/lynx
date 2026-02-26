@@ -9,6 +9,7 @@
 #include <mutex>
 #include <queue>
 #include <string>
+#include <vector>
 
 #include "base/include/closure.h"
 #include "devtool/lynx_devtool/agent/inspector_util.h"
@@ -65,6 +66,21 @@ class JavaScriptDebuggerNG
                                  bool run_now = true) = 0;
 
  protected:
+  void EnqueuePendingTask(base::closure&& closure) {
+    std::lock_guard<std::mutex> lock(pending_tasks_mutex_);
+    pending_tasks_.push_back(std::move(closure));
+  }
+
+  base::closure MakeDrainPendingTasksClosure() {
+    std::weak_ptr<JavaScriptDebuggerNG> weak = weak_from_this();
+    return [weak]() {
+      auto sp = weak.lock();
+      if (sp) {
+        sp->DrainPendingTasks();
+      }
+    };
+  }
+
   void SendMessage(const std::string& message) {
     auto sp = devtool_mediator_wp_.lock();
     CHECK_NULL_AND_LOG_RETURN(sp, "js debug: devtool_mediator_ is null");
@@ -87,6 +103,22 @@ class JavaScriptDebuggerNG
   bool attached_{false};
   std::mutex mutex_;
   std::queue<std::string> message_buf_;
+
+  void DrainPendingTasks() {
+    std::vector<base::closure> local_tasks;
+    {
+      std::lock_guard<std::mutex> lock(pending_tasks_mutex_);
+      local_tasks.swap(pending_tasks_);
+    }
+    for (auto& task : local_tasks) {
+      if (task) {
+        task();
+      }
+    }
+  }
+
+  std::mutex pending_tasks_mutex_;
+  std::vector<base::closure> pending_tasks_;
 };
 
 }  // namespace devtool

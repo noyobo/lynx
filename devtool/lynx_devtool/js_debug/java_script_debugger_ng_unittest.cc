@@ -69,6 +69,27 @@ TEST_F(JavaScriptDebuggerNGTest, SendResponse) {
   EXPECT_EQ(MockReceiver::GetInstance().received_message_.second, "");
 }
 
+TEST_F(JavaScriptDebuggerNGTest, DrainPendingTasksRunsAndClears) {
+  int called = 0;
+  debugger_->EnqueuePendingTask([&called]() { called += 1; });
+  debugger_->EnqueuePendingTask([&called]() { called += 1; });
+
+  auto drain = debugger_->MakeDrainPendingTasksClosure();
+  drain();
+  EXPECT_EQ(called, 2);
+
+  auto drain_again = debugger_->MakeDrainPendingTasksClosure();
+  drain_again();
+  EXPECT_EQ(called, 2);
+}
+
+TEST_F(JavaScriptDebuggerNGTest, DrainClosureSafeAfterDestroy) {
+  auto debugger = std::make_shared<JavaScriptDebuggerNGMock>(nullptr);
+  auto drain = debugger->MakeDrainPendingTasksClosure();
+  debugger.reset();
+  drain();
+}
+
 }  // namespace testing
 }  // namespace devtool
 }  // namespace lynx
