@@ -224,11 +224,17 @@ void PaintingContextClay::UpdateLayout(int tag, float x, float y, float width,
   // bounds setting.
   view_context_->SetMargins(tag, margins[0], margins[1], margins[2],
                             margins[3]);
+#if OS_MAC || OS_WIN
   view_context_->SetBounds(tag, std::roundf(x), std::roundf(y),
                            std::roundf(width), std::roundf(height));
   view_context_->SetPaddings(tag, std::roundf(paddings[0]),
                              std::roundf(paddings[1]), std::roundf(paddings[2]),
                              std::roundf(paddings[3]));
+#else
+  view_context_->SetBounds(tag, x, y, width, height);
+  view_context_->SetPaddings(tag, paddings[0], paddings[1], paddings[2],
+                             paddings[3]);
+#endif
   view_context_->UpdateSticky(tag, sticky);
 }
 
