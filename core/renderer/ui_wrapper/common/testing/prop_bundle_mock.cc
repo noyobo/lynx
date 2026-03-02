@@ -62,7 +62,7 @@ bool PropBundleMock::Contains(const char* key) const {
 
 void PropBundleMock::SetEventHandler(const pub::Value& event) {}
 
-void PropBundleMock::SetGestureDetector(const GestureDetector& detector) {}
+void PropBundleMock::SetGestureDetector(const GestureDetectorDesc& detector) {}
 
 void PropBundleMock::ResetEventHandler() {}
 

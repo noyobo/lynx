@@ -115,7 +115,7 @@ void PropBundleDarwin::SetEventHandler(const pub::Value& event) {
  *
  * @param gestureDetector The gesture detector to add to the set.
  */
-void PropBundleDarwin::SetGestureDetector(const GestureDetector& gestureDetector) {
+void PropBundleDarwin::SetGestureDetector(const GestureDetectorDesc& gestureDetector) {
 #ifdef OS_IOS
   if (!gestureDetectorSet) {
     // If gestureDetectorSet is null, create a new NSMutableSet to hold the detectors
@@ -123,11 +123,11 @@ void PropBundleDarwin::SetGestureDetector(const GestureDetector& gestureDetector
   }
 
   // Extract the gesture callback names into a plain C array, which can be used to create an NSArray
-  const auto& gestureCallbacks = gestureDetector.gesture_callbacks();
+  const auto& gestureCallbacks = gestureDetector.GetGestureCallbackNames();
   NSString* callbackNames[gestureCallbacks.size()];
   int i = 0;
   for (const auto& callback : gestureCallbacks) {
-    callbackNames[i++] = [NSString stringWithUTF8String:callback.name_.c_str()];
+    callbackNames[i++] = [NSString stringWithUTF8String:callback.c_str()];
   }
   NSArray<NSString*>* gestureCallbackArray = [NSArray arrayWithObjects:callbackNames
                                                                  count:gestureCallbacks.size()];
@@ -136,7 +136,7 @@ void PropBundleDarwin::SetGestureDetector(const GestureDetector& gestureDetector
   // than copying
   NSMutableDictionary<NSString*, NSArray<NSNumber*>*>* relationMap =
       [NSMutableDictionary dictionary];
-  for (auto& it : gestureDetector.relation_map()) {
+  for (auto& it : gestureDetector.GetRelationMap()) {
     NSString* key = [NSString stringWithUTF8String:it.first.c_str()];
     std::vector<uint32_t> value = it.second;
     NSMutableArray<NSNumber*>* objcValue = [NSMutableArray arrayWithCapacity:value.size()];
@@ -148,12 +148,12 @@ void PropBundleDarwin::SetGestureDetector(const GestureDetector& gestureDetector
   }
 
   NSMutableDictionary* configMap = [NSMutableDictionary dictionary];
-  AssembleMap(configMap, "config", pub::ValueImplLepus(gestureDetector.gesture_config()));
+  AssembleMap(configMap, "config", gestureDetector.GetGestureConfig());
 
   // Use the optimized NSArray and NSDictionary objects to create the detector object
   LynxGestureDetectorDarwin* detectorDarwin = [[LynxGestureDetectorDarwin alloc]
-         initWithGestureID:gestureDetector.gesture_id()
-               gestureType:static_cast<LynxGestureTypeDarwin>(gestureDetector.gesture_type())
+         initWithGestureID:gestureDetector.GetGestureId()
+               gestureType:static_cast<LynxGestureTypeDarwin>(gestureDetector.GetGestureType())
       gestureCallbackNames:gestureCallbackArray
                relationMap:relationMap
                  configMap:[configMap objectForKey:@"config"]];

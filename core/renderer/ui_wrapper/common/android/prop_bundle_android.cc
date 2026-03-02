@@ -361,7 +361,8 @@ void PropBundleAndroid::SetEventHandler(const pub::Value& event) {
  *
  * @param detector The gesture detector object to be set.
  */
-void PropBundleAndroid::SetGestureDetector(const GestureDetector& detector) {
+void PropBundleAndroid::SetGestureDetector(
+    const GestureDetectorDesc& detector) {
   JNIEnv* env = base::android::AttachCurrentThread();
 
   // If the map for event handlers does not exist yet, create a new one.
@@ -377,25 +378,24 @@ void PropBundleAndroid::SetGestureDetector(const GestureDetector& detector) {
   auto jni_map = std::make_unique<base::android::JavaOnlyMap>();
 
   // Add the gesture ID and type to the map.
-  jni_map->PushInt(kId, detector.gesture_id());
-  jni_map->PushInt(kType, static_cast<int>(detector.gesture_type()));
+  jni_map->PushInt(kId, detector.GetGestureId());
+  jni_map->PushInt(kType, static_cast<int>(detector.GetGestureType()));
 
   // Add the gesture callback names to an array and add the array to the map.
   auto jni_callback_names = std::make_unique<base::android::JavaOnlyArray>();
-  for (const auto& callback : detector.gesture_callbacks()) {
-    jni_callback_names->PushString(callback.name_.str());
+  for (const auto& callback_name : detector.GetGestureCallbackNames()) {
+    jni_callback_names->PushString(callback_name);
   }
   jni_map->PushArray(kCallbackNames, std::move(jni_callback_names.get()));
 
-  AssembleMap(jni_map.get(), kConfigMap,
-              pub::ValueImplLepus(detector.gesture_config()));
+  AssembleMap(jni_map.get(), kConfigMap, detector.GetGestureConfig());
 
   // Create a new map for gesture relations.
   auto jni_relation_map = std::make_unique<base::android::JavaOnlyMap>();
 
   // Add the IDs of the gestures that can be performed simultaneously to an
   // array and add the array to the map.
-  const auto& relation_map = detector.relation_map();
+  const auto& relation_map = detector.GetRelationMap();
   auto jni_simultaneous_array =
       std::make_unique<base::android::JavaOnlyArray>();
   for (const auto& id : relation_map.at("simultaneous")) {

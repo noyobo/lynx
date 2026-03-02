@@ -85,12 +85,14 @@ void NativePropBundle::SetEventHandler(const pub::Value& event) {
       pub::ValueUtils::ConvertValueToLepusValue(event));
 }
 
-void NativePropBundle::SetGestureDetector(const GestureDetector& detector) {
+void NativePropBundle::SetGestureDetector(const GestureDetectorDesc& detector) {
   if (!gesture_detector_map_) {
     gesture_detector_map_ = GestureMap();
   }
-  gesture_detector_map_->emplace(detector.gesture_id(),
-                                 std::make_shared<GestureDetector>(detector));
+  gesture_detector_map_->emplace(
+      detector.GetGestureId(),
+      std::make_shared<GestureDetector>(
+          static_cast<const GestureDetector&>(detector)));
 }
 
 void NativePropBundle::ResetEventHandler() {}

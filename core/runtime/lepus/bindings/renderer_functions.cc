@@ -504,7 +504,8 @@ GestureDetector InnerCreateGestureDetector(double gesture_id,
 
   // Create a GestureDetector object using the extracted data.
   GestureDetector detector(gesture_id, static_cast<GestureType>((gesture_type)),
-                           gesture_callback_vector, relation_map, config);
+                           gesture_callback_vector, relation_map,
+                           std::move(config));
 
   return detector;
 }

@@ -4,11 +4,16 @@
 
 #include "clay/lynx_adaptor/prop_bundle_impl.h"
 
+#include <stdint.h>
+
 #include <array>
+#include <unordered_map>
 #include <utility>
 
 #include "clay/lynx_adaptor/value_converter.h"
 #include "core/renderer/css/css_property_id.h"
+#include "lynx/core/renderer/events/gesture.h"
+#include "lynx/core/value_wrapper/value_impl_lepus.h"
 
 namespace lynx {
 
@@ -26,7 +31,7 @@ static const char* GetPropertyName(tasm::CSSPropertyID id) {
   return kLynxCSSPropertyNames[0];  // Empty string
 }
 
-PropBundleImpl::~PropBundleImpl() {}
+PropBundleImpl::~PropBundleImpl() = default;
 
 void PropBundleImpl::SetNullProps(const char* key) {
   map_[key] = clay::Value::Null();
@@ -126,8 +131,18 @@ void PropBundleImpl::SetEventHandler(const pub::Value& event) {
 
 void PropBundleImpl::ResetEventHandler() { event_handlers_.clear(); }
 
-void PropBundleImpl::SetGestureDetector(const tasm::GestureDetector& detector) {
-  // TODO(luochangan.adrian): need to implement set gesture detector in Clay.
+void PropBundleImpl::SetGestureDetector(
+    const tasm::GestureDetectorDesc& detector) {
+  if (!gesture_detector_map_) {
+    gesture_detector_map_ = clay::GestureMap();
+  }
+  gesture_detector_map_->emplace(
+      detector.GetGestureId(),
+      std::make_shared<clay::GestureDetector>(
+          detector.GetGestureId(),
+          static_cast<clay::GestureHandlerType>(detector.GetGestureType()),
+          detector.GetGestureCallbackNames(), detector.GetRelationMap(),
+          ValueConverter::CreateClayValue(detector.GetGestureConfig())));
 }
 
 fml::RefPtr<tasm::PropBundle> PropBundleCreatorClay::CreatePropBundle() {

@@ -7,6 +7,7 @@
 #include <memory>
 #include <utility>
 
+#include "base/include/fml/time/time_point.h"
 #include "clay/lynx_adaptor/base_def.h"
 #include "clay/lynx_adaptor/clay_value.h"
 #include "clay/public/value.h"
@@ -203,6 +204,33 @@ void LynxEventDispatcher::OnKeyEvent(const std::string& event_name, int view_id,
 
   auto params = lynx::ClayValue(clay::Value(std::move(rk_dict)));
   engine_proxy_->SendBubbleEvent(event_name, view_id, params);
+}
+
+void LynxEventDispatcher::OnGestureHandlerEvent(const std::string& event_name,
+                                                int view_id,
+                                                uint32_t gesture_id, float x,
+                                                float y, float page_x,
+                                                float page_y, int64_t timestamp,
+                                                Value& additional_params) {
+  if (!engine_proxy_) {
+    return;
+  }
+  clay::Value::Map rk_dict;
+  rk_dict["type"] = clay::Value(event_name.c_str());
+  rk_dict["timestamp"] = clay::Value(timestamp);
+  float density = engine_proxy_->GetDensity();
+  rk_dict["x"] = clay::Value(x / density);
+  rk_dict["y"] = clay::Value(y / density);
+  rk_dict["pageX"] = clay::Value(page_x / density);
+  rk_dict["pageY"] = clay::Value(page_y / density);
+  rk_dict["clientX"] = clay::Value(page_x / density);
+  rk_dict["clientY"] = clay::Value(page_y / density);
+  if (additional_params.IsMap()) {
+    rk_dict.merge(additional_params.GetMap());
+  }
+
+  auto params = lynx::ClayValue(clay::Value(std::move(rk_dict)));
+  engine_proxy_->SendGestureEvent(view_id, gesture_id, event_name, params);
 }
 
 void LynxEventDispatcher::OnAnimationEvent(const std::string& event_name,

@@ -80,7 +80,7 @@ class PropBundleAndroid : public PropBundle {
   void SetEventHandler(const pub::Value& event) override;
   void ResetEventHandler() override;
 
-  void SetGestureDetector(const GestureDetector& detector) override;
+  void SetGestureDetector(const GestureDetectorDesc& detector) override;
 
   // Acquire Styled `ReadableMapBuffer` if `enable_map_buffer_` enabled.
   base::android::ScopedLocalJavaRef<jobject> GetStyleMapBuffer();

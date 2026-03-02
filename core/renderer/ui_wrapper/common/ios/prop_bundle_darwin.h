@@ -32,7 +32,7 @@ class PropBundleDarwin : public PropBundle {
   void SetProps(const char* key, const pub::Value& value) override;
   void SetProps(const pub::Value& value) override;
   void SetEventHandler(const pub::Value& event) override;
-  void SetGestureDetector(const GestureDetector& detector) override;
+  void SetGestureDetector(const GestureDetectorDesc& detector) override;
   bool Contains(const char* key) const override;
 
   void SetNullPropsByID(CSSPropertyID prop_id) override {
