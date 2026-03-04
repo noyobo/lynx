@@ -219,11 +219,20 @@ std::vector<float> PaintingContextHarmony::ScrollBy(int64_t id, float width,
 void PaintingContextHarmony::Invoke(
     int64_t id, const std::string& method, const pub::Value& params,
     const std::function<void(int32_t code, const pub::Value& data)>& callback) {
-  base::MoveOnlyClosure<void, int32_t, const pub::Value&> cb =
-      [callback](int32_t code, const pub::Value& data) {
-        callback(code, data);
+  base::MoveOnlyClosure<void, int32_t, const lepus::Value&> cb =
+      [ui_owner = ui_owner_.get(), callback](int32_t code,
+                                             const lepus::Value& data) {
+        ui_owner->RunTaskOnTASMThread(
+            [callback, code, data = std::move(data)]() {
+              callback(code, PubLepusValue(data));
+            });
       };
-  ui_owner_->InvokeUIMethod(id, method, params, std::move(cb));
+  auto lepus_params = pub::ValueUtils::ConvertValueToLepusValue(params);
+  ui_owner_->RunTaskOnUIThread([ui_owner = ui_owner_.get(), id, method,
+                                lepus_params = std::move(lepus_params),
+                                cb = std::move(cb)]() mutable {
+    ui_owner->InvokeUIMethod(id, method, lepus_params, std::move(cb));
+  });
 }
 #pragma endregion
 

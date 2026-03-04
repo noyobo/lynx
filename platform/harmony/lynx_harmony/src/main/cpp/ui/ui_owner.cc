@@ -645,20 +645,14 @@ void UIOwner::InvokeUIMethod(
 }
 
 void UIOwner::InvokeUIMethod(
-    int32_t id, const std::string& method, const pub::Value& args,
-    base::MoveOnlyClosure<void, int32_t, const pub::Value&> callback) {
+    int32_t id, const std::string& method, const lepus::Value& args,
+    base::MoveOnlyClosure<void, int32_t, const lepus::Value&> callback) {
   if (const auto it = ui_holder_.find(id); it != ui_holder_.end()) {
-    const auto& map = pub::ValueUtils::ConvertValueToLepusValue(args);
-    base::MoveOnlyClosure<void, int32_t, const lepus::Value&> cb =
-        [callback = std::move(callback)](int32_t code,
-                                         const lepus::Value& data) {
-          callback(code, PubLepusValue(data));
-        };
-
-    if (map.IsJSValue()) {
-      it->second->InvokeMethod(method, map.ToLepusValue(), std::move(cb));
+    if (args.IsJSValue()) {
+      it->second->InvokeMethod(method, args.ToLepusValue(),
+                               std::move(callback));
     } else {
-      it->second->InvokeMethod(method, map, std::move(cb));
+      it->second->InvokeMethod(method, args, std::move(callback));
     }
   }
 }
@@ -822,6 +816,14 @@ void UIOwner::InitGestureArenaManager(LynxContext* context) {
 
 void UIOwner::PostTaskOnUIThread(base::closure task) const {
   context_->PostTaskOnUIThread(std::move(task));
+}
+
+void UIOwner::RunTaskOnUIThread(base::closure task) const {
+  context_->RunOnUIThread(std::move(task));
+}
+
+void UIOwner::RunTaskOnTASMThread(base::closure task) const {
+  context_->RunOnTASMThread(std::move(task));
 }
 
 const fml::RefPtr<fml::TaskRunner>& UIOwner::GetUITaskRunner() const {
