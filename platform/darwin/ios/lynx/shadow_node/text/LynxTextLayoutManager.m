@@ -94,8 +94,11 @@
     // part of this text contains gradient
     LynxGradient *gradient = [mutableAttr objectForKey:LynxTextColorGradientKey];
     CGRect rect = [self usedRectForTextContainer:self.textContainers[0]];
-    // if positions[0] != rect.origin this means there are offsetX outside NSLayoutManager
-    CGSize size = CGSizeMake(MAX(rect.origin.x, positions[0].x) + self.textBoundingRectSize.width,
+    if (self.glyphCount == 0 && glyphCount > 0) {
+      self.preEndPosition = positions[0];
+    }
+    CGFloat stableStartX = MAX(rect.origin.x, self.preEndPosition.x);
+    CGSize size = CGSizeMake(stableStartX + self.textBoundingRectSize.width,
                              rect.origin.y + self.textBoundingRectSize.height);
 
     // It's necessary to add some extra size to `maskImage`; otherwise, there could be scenarios
@@ -177,6 +180,7 @@
     [gradient draw:graphicsContext withRect:CGRectMake(0, 0, size.width, size.height)];
     CGContextRestoreGState(graphicsContext);
     LYNX_TRACE_END_SECTION(LYNX_TRACE_CATEGORY_WRAPPER)
+    self.glyphCount += glyphCount;
   } else {
     [super showCGGlyphs:glyphs
               positions:positions
@@ -185,6 +189,7 @@
                  matrix:textMatrix
              attributes:attributes
               inContext:graphicsContext];
+    self.glyphCount += glyphCount;
   }
 }
 
